@@ -51,7 +51,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--expand", action="store_true")
     args = parser.parse_args()
-    if not os.environ.get("PGA_API_KEY"):
+    if not os.environ.get("PGA_API_KEY", "").strip():
+        # Record only presence, never the credential or its length.
+        (OUT / "coverage.json").write_text(json.dumps({"status": "blocked", "reason": "credential_unavailable", "events": []}, indent=2))
         raise SystemExit("Authorized PGA_API_KEY required")
     report = []
     try:
